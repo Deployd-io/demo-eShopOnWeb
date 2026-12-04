@@ -2,21 +2,28 @@
 using System.Collections.Generic;
 using Ardalis.GuardClauses;
 using Microsoft.eShopWeb.ApplicationCore.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Microsoft.eShopWeb.ApplicationCore.Entities.OrderAggregate;
 
 public class Order : BaseEntity, IAggregateRoot
 {
+	private static readonly Microsoft.Extensions.Logging.ILogger _logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
     #pragma warning disable CS8618 // Required by Entity Framework
     private Order() {}
 
     public Order(string buyerId, Address shipToAddress, List<OrderItem> items)
     {
+		_logger.LogDebug(">>> Entering Order(buyerId={BuyerId},shipToAddress={ShipToAddress},items={Items})", buyerId, ((object)shipToAddress == null ? "null" : "[Street=" + shipToAddress.Street + ", City=" + shipToAddress.City + ", State=" + shipToAddress.State + ", Country=" + shipToAddress.Country + "]"), items);
         Guard.Against.NullOrEmpty(buyerId, nameof(buyerId));
+		_logger.LogDebug("<<< Exiting Order()");
 
         BuyerId = buyerId;
+		_logger.LogDebug("Order(buyerId={BuyerId},shipToAddress={ShipToAddress},items={Items}): BuyerId → {BuyerId1}", buyerId, ((object)shipToAddress == null ? "null" : "[Street=" + shipToAddress.Street + ", City=" + shipToAddress.City + ", State=" + shipToAddress.State + ", Country=" + shipToAddress.Country + "]"), items, BuyerId);
         ShipToAddress = shipToAddress;
+		_logger.LogDebug("Order(buyerId={BuyerId},shipToAddress={ShipToAddress},items={Items}): ShipToAddress → {ShipToAddress1}", buyerId, ((object)shipToAddress == null ? "null" : "[Street=" + shipToAddress.Street + ", City=" + shipToAddress.City + ", State=" + shipToAddress.State + ", Country=" + shipToAddress.Country + "]"), items, ((object)ShipToAddress == null ? "null" : "[Street=" + ShipToAddress.Street + ", City=" + ShipToAddress.City + ", State=" + ShipToAddress.State + ", Country=" + ShipToAddress.Country + "]"));
         _orderItems = items;
+		_logger.LogDebug("Order(buyerId={BuyerId},shipToAddress={ShipToAddress},items={Items}): _orderItems → {_orderItems}", buyerId, ((object)shipToAddress == null ? "null" : "[Street=" + shipToAddress.Street + ", City=" + shipToAddress.City + ", State=" + shipToAddress.State + ", Country=" + shipToAddress.Country + "]"), items, _orderItems);
     }
 
     public string BuyerId { get; private set; }
@@ -37,11 +44,14 @@ public class Order : BaseEntity, IAggregateRoot
 
     public decimal Total()
     {
+		_logger.LogDebug(">>> Entering Total()");
         var total = 0m;
+		_logger.LogDebug("Total(): total → {Total}", total);
         foreach (var item in _orderItems)
         {
             total += item.UnitPrice * item.Units;
         }
+		_logger.LogDebug("<<< Exiting Total()");
         return total;
     }
 }

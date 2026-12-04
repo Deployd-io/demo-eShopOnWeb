@@ -17,6 +17,7 @@ namespace Microsoft.eShopWeb.Web.Areas.Identity.Pages.Account;
 [AllowAnonymous]
 public class RegisterModel : PageModel
 {
+	private static readonly Microsoft.Extensions.Logging.ILogger _logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<RegisterModel> _logger;
@@ -29,8 +30,13 @@ public class RegisterModel : PageModel
         IEmailSender emailSender)
     {
         _userManager = userManager;
+		_logger.LogDebug("RegisterModel(userManager={UserManager},signInManager={SignInManager},logger={Logger},emailSender=<redacted>): _userManager → {_userManager}", userManager, signInManager, logger, _userManager);
         _signInManager = signInManager;
+		_logger.LogDebug("RegisterModel(userManager={UserManager},signInManager={SignInManager},logger={Logger},emailSender=<redacted>): _signInManager → {_signInManager}", userManager, signInManager, logger, _signInManager);
         _logger = logger;
+		_logger.LogDebug(">>> Entering RegisterModel(userManager={UserManager},signInManager={SignInManager},logger={Logger},emailSender=<redacted>)", userManager, signInManager, logger);
+		_logger.LogDebug("RegisterModel(userManager={UserManager},signInManager={SignInManager},logger={Logger},emailSender=<redacted>): _logger → {_logger}", userManager, signInManager, logger, _logger);
+    _logger.LogDebug("<<< Exiting RegisterModel(userManager={UserManager},signInManager={SignInManager},logger={Logger},emailSender=<redacted>)", userManager, signInManager, logger);
         _emailSender = emailSender;
     }
 
@@ -41,6 +47,7 @@ public class RegisterModel : PageModel
 
     public class InputModel
     {
+    	private static readonly Microsoft.Extensions.Logging.ILogger _logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
         [Required]
         [EmailAddress]
         [Display(Name = "Email")]
@@ -60,21 +67,28 @@ public class RegisterModel : PageModel
 
     public void OnGet(string? returnUrl = null)
     {
+		_logger.LogDebug(">>> Entering OnGet(returnUrl={ReturnUrl})", returnUrl);
         ReturnUrl = returnUrl;
+		_logger.LogDebug("OnGet(returnUrl={ReturnUrl}): ReturnUrl → {ReturnUrl1}", returnUrl, ReturnUrl);
+    _logger.LogDebug("<<< Exiting OnGet(returnUrl={ReturnUrl})", returnUrl);
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
+		_logger.LogDebug(">>> Entering OnPostAsync(returnUrl={ReturnUrl})", returnUrl);
         returnUrl = returnUrl ?? Url.Content("~/");
+		_logger.LogDebug("OnPostAsync(returnUrl={ReturnUrl}): returnUrl → {ReturnUrl1}", returnUrl, returnUrl);
         if (ModelState.IsValid)
         {
             var user = new ApplicationUser { UserName = Input?.Email, Email = Input?.Email };
             var result = await _userManager.CreateAsync(user, Input?.Password!);
+			_logger.LogDebug("OnPostAsync(returnUrl={ReturnUrl}): result → {Result}", returnUrl, result);
             if (result.Succeeded)
             {
                 _logger.LogInformation("User created a new account with password.");
 
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+				_logger.LogDebug("OnPostAsync(returnUrl={ReturnUrl}): code → {Code}", returnUrl, code);
                 var callbackUrl = Url.Page(
                     "/Account/ConfirmEmail",
                     pageHandler: null,
@@ -95,6 +109,7 @@ public class RegisterModel : PageModel
         }
 
         // If we got this far, something failed, redisplay form
+		_logger.LogDebug("<<< Exiting OnPostAsync(returnUrl={ReturnUrl})", returnUrl);
         return Page();
     }
 }
